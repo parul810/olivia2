@@ -1,0 +1,283 @@
+{
+  "workflow_id": "MAMMOGRAPHY_V1",
+  "modality": "Mammography",
+  "study": "Breast Imaging",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 18,
+        "max": 120
+      },
+      "next": [
+        {
+          "condition": "age < 30",
+          "goto": "age_verification"
+        },
+        {
+          "condition": "age >= 30",
+          "goto": "gender_verification"
+        }
+      ]
+    },
+    "age_verification": {
+      "id": "age_verification",
+      "question_text": "Mammography is typically recommended for patients 30 years and older, unless clinically indicated by a physician. Do you have a physician's referral for this mammogram?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": "gender_verification"
+    },
+    "gender_verification": {
+      "id": "gender_verification",
+      "question_text": "Mammography is performed for female patients. Can you confirm the patient is female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": [
+        {
+          "condition": "gender_verification == 'yes'",
+          "goto": "exam_type"
+        },
+        {
+          "condition": "gender_verification == 'no'",
+          "goto": "male_breast_imaging_note"
+        }
+      ]
+    },
+    "male_breast_imaging_note": {
+      "id": "male_breast_imaging_note",
+      "question_text": "Male patients requiring breast imaging need special scheduling and physician referral. Our team will contact you to arrange appropriate imaging. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "end"
+    },
+    "exam_type": {
+      "id": "exam_type",
+      "question_text": "What type of mammogram is this?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "screening (routine annual)",
+        "diagnostic (follow-up or symptoms)",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "exam_type == 'screening (routine annual)'",
+          "goto": "last_mammogram"
+        },
+        {
+          "condition": "exam_type == 'diagnostic (follow-up or symptoms)'",
+          "goto": "symptoms_check"
+        },
+        {
+          "condition": "exam_type == 'not sure'",
+          "goto": "exam_type_clarification"
+        }
+      ]
+    },
+    "exam_type_clarification": {
+      "id": "exam_type_clarification",
+      "question_text": "A screening mammogram is for routine annual check-ups with no symptoms. A diagnostic mammogram is for patients with breast symptoms, lumps, or following up on abnormal findings. Which applies?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "screening (no symptoms)",
+        "diagnostic (has symptoms or follow-up)",
+        "still not sure"
+      ],
+      "next": [
+        {
+          "condition": "exam_type_clarification == 'screening (no symptoms)'",
+          "goto": "last_mammogram"
+        },
+        {
+          "condition": "exam_type_clarification == 'diagnostic (has symptoms or follow-up)' || exam_type_clarification == 'still not sure'",
+          "goto": "symptoms_check"
+        }
+      ]
+    },
+    "symptoms_check": {
+      "id": "symptoms_check",
+      "question_text": "Does the patient have any breast symptoms such as lumps, pain, nipple discharge, or skin changes?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "last_mammogram"
+    },
+    "last_mammogram": {
+      "id": "last_mammogram",
+      "question_text": "When was the patient's last mammogram?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "within last year",
+        "1-2 years ago",
+        "more than 2 years ago",
+        "never had one",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "last_mammogram == 'never had one'",
+          "goto": "baseline_mammogram_note"
+        },
+        {
+          "condition": "last_mammogram != 'never had one'",
+          "goto": "previous_images"
+        }
+      ]
+    },
+    "baseline_mammogram_note": {
+      "id": "baseline_mammogram_note",
+      "question_text": "This will be your baseline mammogram. We recommend bringing a photo ID and insurance card. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": [
+        {
+          "condition": "age >= 18",
+          "goto": "pregnancy_check"
+        },
+        {
+          "condition": "age < 18",
+          "goto": "breast_implants_check"
+        }
+      ]
+    },
+    "previous_images": {
+      "id": "previous_images",
+      "question_text": "Do you have previous mammogram images or reports to bring for comparison?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "will request from previous facility"
+      ],
+      "next": [
+        {
+          "condition": "age >= 18",
+          "goto": "pregnancy_check"
+        },
+        {
+          "condition": "age < 18",
+          "goto": "breast_implants_check"
+        }
+      ]
+    },
+    "pregnancy_check": {
+      "id": "pregnancy_check",
+      "question_text": "Is the patient currently pregnant or breastfeeding?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_check == 'yes'",
+          "goto": "pregnancy_breastfeeding_note"
+        },
+        {
+          "condition": "pregnancy_check == 'no' || pregnancy_check == 'not sure'",
+          "goto": "breast_implants_check"
+        }
+      ]
+    },
+    "pregnancy_breastfeeding_note": {
+      "id": "pregnancy_breastfeeding_note",
+      "question_text": "Mammography can be performed during pregnancy or while breastfeeding, but requires special considerations. For breastfeeding patients, try to schedule after feeding or pumping. Is that manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need more information"
+      ],
+      "next": "breast_implants_check"
+    },
+    "breast_implants_check": {
+      "id": "breast_implants_check",
+      "question_text": "Does the patient have breast implants?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": [
+        {
+          "condition": "breast_implants_check == 'yes'",
+          "goto": "implant_protocol_note"
+        },
+        {
+          "condition": "breast_implants_check == 'no'",
+          "goto": "female_technologist_confirmation"
+        }
+      ]
+    },
+    "implant_protocol_note": {
+      "id": "implant_protocol_note",
+      "question_text": "For patients with breast implants, we use special implant displacement views and may require additional time. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "female_technologist_confirmation"
+    },
+    "female_technologist_confirmation": {
+      "id": "female_technologist_confirmation",
+      "question_text": "All mammograms are performed by female technologists only. Is that acceptable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "prefer to discuss"
+      ],
+      "next": "preparation_instructions"
+    },
+    "preparation_instructions": {
+      "id": "preparation_instructions",
+      "question_text": "On the day of the exam, please avoid using deodorant, powder, lotion, or cream on breasts or underarms as these can interfere with imaging. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need clarification"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the mammography.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

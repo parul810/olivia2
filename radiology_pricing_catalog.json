@@ -1,0 +1,546 @@
+{
+  "exams": {
+    "US_ABDOMEN": {
+      "exam_name": "Ultrasound - Abdomen",
+      "exam_code": "US_ABDOMEN",
+      "cpt_code": "76700",
+      "pricing": {
+        "self_pay": {
+          "amount": 350,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              0
+            ],
+            "coinsurance_percentage": 0,
+            "typical_out_of_pocket": 0,
+            "description": "Bulk billed - no out-of-pocket cost"
+          },
+          "out_of_network": {
+            "copay_range": [
+              100,
+              200
+            ],
+            "coinsurance_percentage": 40,
+            "typical_out_of_pocket": 140,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization may be needed",
+          "Deductible may apply"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 15
+      }
+    },
+    "US_PELVIC": {
+      "exam_name": "Ultrasound - Pelvic",
+      "exam_code": "US_PELVIC",
+      "cpt_code": "76856",
+      "pricing": {
+        "self_pay": {
+          "amount": 380,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              0
+            ],
+            "coinsurance_percentage": 0,
+            "typical_out_of_pocket": 0,
+            "description": "Bulk billed - no out-of-pocket cost"
+          },
+          "out_of_network": {
+            "copay_range": [
+              100,
+              250
+            ],
+            "coinsurance_percentage": 40,
+            "typical_out_of_pocket": 152,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization may be needed",
+          "Deductible may apply"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 15
+      }
+    },
+    "US_PREGNANCY": {
+      "exam_name": "Ultrasound - Pregnancy",
+      "exam_code": "US_PREGNANCY",
+      "cpt_code": "76805",
+      "pricing": {
+        "self_pay": {
+          "amount": 450,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              0
+            ],
+            "coinsurance_percentage": 0,
+            "typical_out_of_pocket": 0,
+            "description": "Bulk billed - no out-of-pocket cost"
+          },
+          "out_of_network": {
+            "copay_range": [
+              150,
+              300
+            ],
+            "coinsurance_percentage": 40,
+            "typical_out_of_pocket": 180,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization may be needed",
+          "Deductible may apply"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 15
+      }
+    },
+    "MRI_BRAIN": {
+      "exam_name": "MRI - Brain",
+      "exam_code": "MRI_BRAIN",
+      "cpt_code": "70551",
+      "pricing": {
+        "self_pay": {
+          "amount": 1200,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              50
+            ],
+            "coinsurance_percentage": 20,
+            "typical_out_of_pocket": 240,
+            "description": "Typical cost with in-network insurance (after deductible)"
+          },
+          "out_of_network": {
+            "copay_range": [
+              200,
+              400
+            ],
+            "coinsurance_percentage": 50,
+            "typical_out_of_pocket": 600,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization usually required",
+          "Deductible typically applies"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral and authorization)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 20
+      }
+    },
+    "XRAY_CHEST": {
+      "exam_name": "X-Ray - Chest",
+      "exam_code": "XRAY_CHEST",
+      "cpt_code": "71045",
+      "pricing": {
+        "self_pay": {
+          "amount": 150,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              0
+            ],
+            "coinsurance_percentage": 0,
+            "typical_out_of_pocket": 0,
+            "description": "Bulk billed - no out-of-pocket cost"
+          },
+          "out_of_network": {
+            "copay_range": [
+              50,
+              100
+            ],
+            "coinsurance_percentage": 30,
+            "typical_out_of_pocket": 45,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization usually not required",
+          "Deductible may apply"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 10
+      }
+    },
+    "CT_ABDOMEN": {
+      "exam_name": "CT Scan - Abdomen",
+      "exam_code": "CT_ABDOMEN",
+      "cpt_code": "74150",
+      "pricing": {
+        "self_pay": {
+          "amount": 800,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              50
+            ],
+            "coinsurance_percentage": 20,
+            "typical_out_of_pocket": 160,
+            "description": "Typical cost with in-network insurance (after deductible)"
+          },
+          "out_of_network": {
+            "copay_range": [
+              150,
+              300
+            ],
+            "coinsurance_percentage": 40,
+            "typical_out_of_pocket": 320,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization usually required",
+          "Deductible typically applies"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral and authorization)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 15
+      }
+    },
+    "PET_SCAN": {
+      "exam_name": "PET Scan",
+      "exam_code": "PET_SCAN",
+      "cpt_code": "78816",
+      "pricing": {
+        "self_pay": {
+          "amount": 2500,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              100
+            ],
+            "coinsurance_percentage": 20,
+            "typical_out_of_pocket": 500,
+            "description": "Typical cost with in-network insurance (after deductible)"
+          },
+          "out_of_network": {
+            "copay_range": [
+              300,
+              600
+            ],
+            "coinsurance_percentage": 50,
+            "typical_out_of_pocket": 1250,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization usually required",
+          "Deductible typically applies",
+          "Medical necessity documentation"
+        ],
+        "commonly_covered_by": [
+          "Medicare (with conditions)",
+          "Medicaid (with conditions)",
+          "Most commercial insurance (with authorization)",
+          "PPO plans",
+          "HMO plans (with referral and authorization)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 25
+      }
+    },
+    "THYROID_SCAN": {
+      "exam_name": "Thyroid Scan",
+      "exam_code": "THYROID_SCAN",
+      "cpt_code": "78012",
+      "pricing": {
+        "self_pay": {
+          "amount": 600,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              50
+            ],
+            "coinsurance_percentage": 20,
+            "typical_out_of_pocket": 120,
+            "description": "Typical cost with in-network insurance (after deductible)"
+          },
+          "out_of_network": {
+            "copay_range": [
+              100,
+              200
+            ],
+            "coinsurance_percentage": 40,
+            "typical_out_of_pocket": 240,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization usually required",
+          "Deductible typically applies"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral and authorization)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 15
+      }
+    },
+    "BONE_SCAN": {
+      "exam_name": "Bone Scan",
+      "exam_code": "BONE_SCAN",
+      "cpt_code": "78315",
+      "pricing": {
+        "self_pay": {
+          "amount": 700,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              50
+            ],
+            "coinsurance_percentage": 20,
+            "typical_out_of_pocket": 140,
+            "description": "Typical cost with in-network insurance (after deductible)"
+          },
+          "out_of_network": {
+            "copay_range": [
+              100,
+              250
+            ],
+            "coinsurance_percentage": 40,
+            "typical_out_of_pocket": 280,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral required",
+          "Prior authorization usually required",
+          "Deductible typically applies"
+        ],
+        "commonly_covered_by": [
+          "Medicare",
+          "Medicaid",
+          "Most commercial insurance",
+          "PPO plans",
+          "HMO plans (with referral and authorization)"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 15
+      }
+    },
+    "MAMMOGRAPHY": {
+      "exam_name": "Mammography",
+      "exam_code": "MAMMOGRAPHY",
+      "cpt_code": "77067",
+      "pricing": {
+        "self_pay": {
+          "amount": 200,
+          "currency": "USD",
+          "description": "Standard self-pay rate"
+        },
+        "insurance_estimate": {
+          "in_network": {
+            "copay_range": [
+              0,
+              0
+            ],
+            "coinsurance_percentage": 0,
+            "typical_out_of_pocket": 0,
+            "description": "Bulk billed - no out-of-pocket cost (preventive screening)"
+          },
+          "out_of_network": {
+            "copay_range": [
+              50,
+              100
+            ],
+            "coinsurance_percentage": 30,
+            "typical_out_of_pocket": 60,
+            "description": "Typical cost with out-of-network insurance"
+          }
+        }
+      },
+      "insurance_coverage": {
+        "generally_covered": true,
+        "common_requirements": [
+          "Physician referral may be required",
+          "Prior authorization usually not required for screening",
+          "Deductible typically waived for preventive screening"
+        ],
+        "commonly_covered_by": [
+          "Medicare (preventive screening)",
+          "Medicaid",
+          "Most commercial insurance (preventive screening)",
+          "PPO plans",
+          "HMO plans"
+        ]
+      },
+      "additional_info": {
+        "payment_plans_available": true,
+        "financial_assistance_available": true,
+        "prompt_pay_discount": 10
+      }
+    }
+  },
+  "general_information": {
+    "payment_options": [
+      "Cash",
+      "Credit/Debit",
+      "HSA/FSA",
+      "Payment plans"
+    ],
+    "financial_assistance": {
+      "available": true,
+      "contact": "(555) 123-4567"
+    },
+    "insurance_verification": {
+      "recommended": true,
+      "we_can_verify": true
+    }
+  },
+  "disclaimers": [
+    "Prices are estimates",
+    "Insurance coverage varies by plan",
+    "Call your insurance to verify coverage"
+  ]
+}

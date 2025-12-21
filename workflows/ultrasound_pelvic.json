@@ -1,0 +1,112 @@
+{
+  "workflow_id": "US_PELVIC_V1",
+  "modality": "Ultrasound",
+  "study": "Pelvic",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 90
+      },
+      "next": [
+        {
+          "condition": "age <= 6",
+          "goto": "pediatric_flag"
+        },
+        {
+          "condition": "age > 6",
+          "goto": "gender"
+        }
+      ]
+    },
+    "pediatric_flag": {
+      "id": "pediatric_flag",
+      "question_text": null,
+      "answer_type": "system_flag",
+      "required": true,
+      "value": {
+        "pediatric_case": true
+      },
+      "next": "exam_preparation"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'male'",
+          "goto": "male_indication"
+        },
+        {
+          "condition": "gender == 'female'",
+          "goto": "female_sonographer_consent"
+        }
+      ]
+    },
+    "male_indication": {
+      "id": "male_indication",
+      "question_text": null,
+      "answer_type": "system_flag",
+      "required": false,
+      "value": {
+        "indication_required": false
+      },
+      "next": "exam_preparation"
+    },
+    "female_sonographer_consent": {
+      "id": "female_sonographer_consent",
+      "question_text": "For a pelvic ultrasound, would you prefer a female sonographer? This is available upon request.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "female_indication"
+    },
+    "female_indication": {
+      "id": "female_indication",
+      "question_text": null,
+      "answer_type": "system_flag",
+      "required": false,
+      "value": {
+        "indication_required": false
+      },
+      "next": "exam_preparation"
+    },
+    "exam_preparation": {
+      "id": "exam_preparation",
+      "question_text": "This test will require the patient to fast for 6 hours before the scan. Would that be okay?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "captures": {
+        "fasting_required": true
+      },
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the ultrasound.",
+      "answer_type": "none",
+      "required": false
+    }
+  },
+  "description": "Ultrasound Pelvic examination workflow"
+}

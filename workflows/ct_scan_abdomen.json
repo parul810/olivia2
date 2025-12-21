@@ -1,0 +1,260 @@
+{
+  "workflow_id": "CT_ABDOMEN_V1",
+  "modality": "CT Scan",
+  "study": "Abdomen and Pelvis",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 120
+      },
+      "next": [
+        {
+          "condition": "age < 18",
+          "goto": "pediatric_protocol_note"
+        },
+        {
+          "condition": "age >= 18",
+          "goto": "gender"
+        }
+      ]
+    },
+    "pediatric_protocol_note": {
+      "id": "pediatric_protocol_note",
+      "question_text": "For pediatric patients, this CT scan requires special low-dose protocols and pediatric radiology approval. We will coordinate this. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "gender"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'female' && age >= 18",
+          "goto": "pregnancy_check"
+        },
+        {
+          "condition": "gender == 'female' && age < 18",
+          "goto": "contrast_required"
+        },
+        {
+          "condition": "gender == 'male'",
+          "goto": "contrast_required"
+        }
+      ]
+    },
+    "pregnancy_check": {
+      "id": "pregnancy_check",
+      "question_text": "Is the patient currently pregnant or possibly pregnant? CT scans use radiation and are not recommended during pregnancy.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_check == 'yes'",
+          "goto": "pregnancy_alert"
+        },
+        {
+          "condition": "pregnancy_check == 'no' || pregnancy_check == 'not sure'",
+          "goto": "contrast_required"
+        }
+      ]
+    },
+    "pregnancy_alert": {
+      "id": "pregnancy_alert",
+      "question_text": "CT scans are generally not performed on pregnant patients due to radiation exposure. We will need to discuss alternative imaging options with your physician. Should we proceed with noting this concern?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "contrast_required"
+    },
+    "contrast_required": {
+      "id": "contrast_required",
+      "question_text": "This CT scan requires IV contrast dye (iodine-based). Is the patient willing to receive contrast through an IV?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "contrast_required == 'yes'",
+          "goto": "contrast_allergy_check"
+        },
+        {
+          "condition": "contrast_required == 'no'",
+          "goto": "non_contrast_note"
+        },
+        {
+          "condition": "contrast_required == 'not sure'",
+          "goto": "contrast_explanation"
+        }
+      ]
+    },
+    "contrast_explanation": {
+      "id": "contrast_explanation",
+      "question_text": "Contrast dye helps us see blood vessels and organs more clearly. It's injected through an IV and is generally safe. Our team can answer any questions before the scan. Should we schedule with contrast?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need more information"
+      ],
+      "next": "contrast_allergy_check"
+    },
+    "non_contrast_note": {
+      "id": "non_contrast_note",
+      "question_text": "We've noted this as a non-contrast CT scan. However, your physician may recommend contrast for better imaging. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "fasting_instructions"
+    },
+    "contrast_allergy_check": {
+      "id": "contrast_allergy_check",
+      "question_text": "Has the patient ever had an allergic reaction to iodine-based contrast dye or shellfish?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "contrast_allergy_check == 'yes'",
+          "goto": "allergy_premedication"
+        },
+        {
+          "condition": "contrast_allergy_check == 'no' || contrast_allergy_check == 'not sure'",
+          "goto": "kidney_function_check"
+        }
+      ]
+    },
+    "allergy_premedication": {
+      "id": "allergy_premedication",
+      "question_text": "For patients with contrast allergies, premedication (steroids and antihistamines) is required before the scan. You'll need to take medications 13, 7, and 1 hour before the exam. Is that manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need more information"
+      ],
+      "next": "kidney_function_check"
+    },
+    "kidney_function_check": {
+      "id": "kidney_function_check",
+      "question_text": "Does the patient have any kidney problems or kidney disease?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "kidney_function_check == 'yes'",
+          "goto": "kidney_function_test_required"
+        },
+        {
+          "condition": "kidney_function_check == 'no' || kidney_function_check == 'not sure'",
+          "goto": "metformin_check"
+        }
+      ]
+    },
+    "kidney_function_test_required": {
+      "id": "kidney_function_test_required",
+      "question_text": "For patients with kidney issues, we need recent kidney function test results (creatinine/eGFR) before administering contrast. Can you provide recent lab results or get them done?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need assistance"
+      ],
+      "next": "metformin_check"
+    },
+    "metformin_check": {
+      "id": "metformin_check",
+      "question_text": "Is the patient currently taking Metformin (for diabetes)?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "metformin_check == 'yes'",
+          "goto": "metformin_instructions"
+        },
+        {
+          "condition": "metformin_check == 'no' || metformin_check == 'not sure'",
+          "goto": "fasting_instructions"
+        }
+      ]
+    },
+    "metformin_instructions": {
+      "id": "metformin_instructions",
+      "question_text": "Patients on Metformin should stop taking it on the day of the scan and resume it 48 hours after the CT, following a kidney function recheck. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need clarification"
+      ],
+      "next": "fasting_instructions"
+    },
+    "fasting_instructions": {
+      "id": "fasting_instructions",
+      "question_text": "For this CT scan with contrast, please fast (no food) for 4-6 hours before the exam. You may drink clear liquids up to 2 hours before. Is that manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need adjustment"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the CT scan.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

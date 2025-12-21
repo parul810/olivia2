@@ -1,0 +1,278 @@
+{
+  "workflow_id": "THYROID_SCAN_V1",
+  "modality": "Nuclear Medicine",
+  "study": "Thyroid Scan",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 120
+      },
+      "next": "gender"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'female' && age >= 18",
+          "goto": "pregnancy_breastfeeding_check"
+        },
+        {
+          "condition": "gender == 'female' && age < 18",
+          "goto": "exam_type"
+        },
+        {
+          "condition": "gender == 'male'",
+          "goto": "exam_type"
+        }
+      ]
+    },
+    "pregnancy_breastfeeding_check": {
+      "id": "pregnancy_breastfeeding_check",
+      "question_text": "Is the patient currently pregnant or breastfeeding? Thyroid scans use radioactive iodine which is contraindicated during pregnancy and breastfeeding.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_breastfeeding_check == 'yes'",
+          "goto": "pregnancy_contraindication"
+        },
+        {
+          "condition": "pregnancy_breastfeeding_check == 'not sure'",
+          "goto": "pregnancy_test_required"
+        },
+        {
+          "condition": "pregnancy_breastfeeding_check == 'no'",
+          "goto": "exam_type"
+        }
+      ]
+    },
+    "pregnancy_contraindication": {
+      "id": "pregnancy_contraindication",
+      "question_text": "Thyroid scans cannot be performed on pregnant or breastfeeding patients due to radioactive iodine exposure. Alternative testing (like ultrasound or blood tests) should be discussed with your physician. Should we note this for physician consultation?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "exam_type"
+    },
+    "pregnancy_test_required": {
+      "id": "pregnancy_test_required",
+      "question_text": "A pregnancy test is required before proceeding with a thyroid scan. Can you provide this before the scheduled exam?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need assistance"
+      ],
+      "next": "exam_type"
+    },
+    "exam_type": {
+      "id": "exam_type",
+      "question_text": "What type of thyroid scan is being ordered?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "thyroid uptake and scan",
+        "thyroid scan only",
+        "radioactive iodine therapy",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "exam_type == 'radioactive iodine therapy'",
+          "goto": "therapy_consultation_note"
+        },
+        {
+          "condition": "exam_type != 'radioactive iodine therapy'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "therapy_consultation_note": {
+      "id": "therapy_consultation_note",
+      "question_text": "Radioactive iodine therapy requires special consultation, preparation, and isolation protocols. Our nuclear medicine team will contact you with detailed instructions. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "exam_reason"
+    },
+    "exam_reason": {
+      "id": "exam_reason",
+      "question_text": "What is the reason for this thyroid scan?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "hyperthyroidism (overactive thyroid)",
+        "hypothyroidism (underactive thyroid)",
+        "thyroid nodules or lumps",
+        "goiter",
+        "thyroid cancer follow-up",
+        "other"
+      ],
+      "next": "thyroid_medication_check"
+    },
+    "thyroid_medication_check": {
+      "id": "thyroid_medication_check",
+      "question_text": "Is the patient currently taking any thyroid medications (like levothyroxine, Synthroid, or anti-thyroid drugs)?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "thyroid_medication_check == 'yes'",
+          "goto": "medication_hold_instructions"
+        },
+        {
+          "condition": "thyroid_medication_check == 'no' || thyroid_medication_check == 'not sure'",
+          "goto": "iodine_containing_products"
+        }
+      ]
+    },
+    "medication_hold_instructions": {
+      "id": "medication_hold_instructions",
+      "question_text": "Some thyroid medications need to be stopped 2-4 weeks before the scan for accurate results. Your physician will provide specific instructions. Our team will coordinate with your doctor. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need more information"
+      ],
+      "next": "iodine_containing_products"
+    },
+    "iodine_containing_products": {
+      "id": "iodine_containing_products",
+      "question_text": "For 2 weeks before the scan, you should avoid iodine-rich foods (seafood, kelp, iodized salt) and products (cough medicines, vitamins with iodine, X-ray contrast dyes). Can you follow these restrictions?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need detailed list"
+      ],
+      "next": "recent_contrast_studies"
+    },
+    "recent_contrast_studies": {
+      "id": "recent_contrast_studies",
+      "question_text": "Has the patient had any CT scans or X-rays with iodine contrast in the past 6-8 weeks?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "recent_contrast_studies == 'yes'",
+          "goto": "contrast_delay_note"
+        },
+        {
+          "condition": "recent_contrast_studies == 'no' || recent_contrast_studies == 'not sure'",
+          "goto": "allergy_check"
+        }
+      ]
+    },
+    "contrast_delay_note": {
+      "id": "contrast_delay_note",
+      "question_text": "Recent iodine contrast can interfere with thyroid scan results. You may need to wait 6-8 weeks after contrast exposure. Our team will verify timing with your physician. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no, need clarification"
+      ],
+      "next": "allergy_check"
+    },
+    "allergy_check": {
+      "id": "allergy_check",
+      "question_text": "Does the patient have any allergies to iodine or shellfish?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "allergy_check == 'yes'",
+          "goto": "iodine_allergy_note"
+        },
+        {
+          "condition": "allergy_check == 'no' || allergy_check == 'not sure'",
+          "goto": "procedure_timeline"
+        }
+      ]
+    },
+    "iodine_allergy_note": {
+      "id": "iodine_allergy_note",
+      "question_text": "Please inform our nuclear medicine team about your iodine allergy. They will assess safety and may recommend alternative testing. Is that acceptable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "procedure_timeline"
+    },
+    "procedure_timeline": {
+      "id": "procedure_timeline",
+      "question_text": "A thyroid scan typically requires two visits: First visit for radioactive iodine capsule administration, then return 4-24 hours later for imaging (15-30 minutes). Is this timeline manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need flexible scheduling"
+      ],
+      "next": "fasting_instructions"
+    },
+    "fasting_instructions": {
+      "id": "fasting_instructions",
+      "question_text": "You should fast for 2-4 hours before taking the radioactive iodine capsule, then fast for another 1-2 hours after taking it. Can you follow these fasting requirements?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "have concerns"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the thyroid scan.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

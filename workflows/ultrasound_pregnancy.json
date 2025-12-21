@@ -1,0 +1,124 @@
+{
+  "workflow_id": "US_PREGNANCY_V1",
+  "modality": "Ultrasound",
+  "study": "Pregnancy",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 90
+      },
+      "next": [
+        {
+          "condition": "age < 18",
+          "goto": "minor_consent"
+        },
+        {
+          "condition": "age >= 18",
+          "goto": "gestational_age"
+        }
+      ]
+    },
+    "pediatric_flag": {
+      "id": "pediatric_flag",
+      "question_text": null,
+      "answer_type": "system_flag",
+      "required": true,
+      "value": {
+        "pediatric_case": true
+      },
+      "next": "minor_consent"
+    },
+    "exam_preparation": {
+      "id": "exam_preparation",
+      "question_text": "This test will require the patient to fast for 6 hours before the scan. Would that be okay?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "captures": {
+        "fasting_required": true
+      },
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the ultrasound.",
+      "answer_type": "none",
+      "required": false
+    },
+    "gestational_age": {
+      "id": "gestational_age",
+      "question_text": "What is your current gestational age (how many weeks pregnant)? If you're not sure, you can say 'not sure' or 'don't know'.",
+      "answer_type": "enum",
+      "required": false,
+      "validations": {
+        "min": 4,
+        "max": 42,
+        "allow_optional": true
+      },
+      "next": "exam_preparation",
+      "options": [
+        "not sure",
+        "don't know",
+        "unsure",
+        "i don't know"
+      ]
+    },
+    "minor_consent": {
+      "id": "minor_consent",
+      "question_text": "For patients under 18, a doctor will assess your maturity and understanding of the procedure. This assessment determines if you can consent to the pregnancy scan confidentially. Do you understand that a doctor will need to assess your capacity to consent?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "have questions"
+      ],
+      "next": [
+        {
+          "condition": "minor_consent == 'yes'",
+          "goto": "parental_support"
+        },
+        {
+          "condition": "minor_consent == 'no' || minor_consent == 'have questions'",
+          "goto": "minor_consultation"
+        }
+      ]
+    },
+    "parental_support": {
+      "id": "parental_support",
+      "question_text": "Doctors often encourage involving a parent or trusted adult for support, but this is your decision. Would you like to involve a parent or trusted adult, or proceed confidentially?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "involve parent/adult",
+        "proceed confidentially",
+        "not sure"
+      ],
+      "next": "gestational_age"
+    },
+    "minor_consultation": {
+      "id": "minor_consultation",
+      "question_text": "A doctor will discuss your situation and answer any questions you have. They will explain the procedure, confidentiality, and your rights. Would you like to schedule a consultation before the scan?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes, schedule consultation",
+        "no, proceed with scan",
+        "need more information"
+      ],
+      "next": "gestational_age"
+    }
+  },
+  "description": "Ultrasound Pregnancy (Obstetric) examination workflow"
+}

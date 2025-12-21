@@ -1,0 +1,318 @@
+{
+  "workflow_id": "PET_SCAN_V1",
+  "modality": "PET/CT",
+  "study": "PET Scan",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 120
+      },
+      "next": [
+        {
+          "condition": "age < 18",
+          "goto": "pediatric_pet_note"
+        },
+        {
+          "condition": "age >= 18",
+          "goto": "gender"
+        }
+      ]
+    },
+    "pediatric_pet_note": {
+      "id": "pediatric_pet_note",
+      "question_text": "PET scans for pediatric patients require special protocols and physician consultation. Our pediatric nuclear medicine team will coordinate with your physician. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "gender"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'female' && age >= 18",
+          "goto": "pregnancy_breastfeeding_check"
+        },
+        {
+          "condition": "gender == 'female' && age < 18",
+          "goto": "exam_reason"
+        },
+        {
+          "condition": "gender == 'male'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "pregnancy_breastfeeding_check": {
+      "id": "pregnancy_breastfeeding_check",
+      "question_text": "Is the patient currently pregnant or breastfeeding? PET scans use radioactive tracers which require special precautions.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_breastfeeding_check == 'yes'",
+          "goto": "pregnancy_precautions"
+        },
+        {
+          "condition": "pregnancy_breastfeeding_check == 'not sure'",
+          "goto": "pregnancy_test_required"
+        },
+        {
+          "condition": "pregnancy_breastfeeding_check == 'no'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "pregnancy_precautions": {
+      "id": "pregnancy_precautions",
+      "question_text": "PET scans are generally avoided during pregnancy. For breastfeeding mothers, you'll need to pump and discard breast milk for 24 hours after the scan. Physician approval is required. Should we coordinate this with your doctor?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "exam_reason"
+    },
+    "pregnancy_test_required": {
+      "id": "pregnancy_test_required",
+      "question_text": "A pregnancy test is required before the PET scan. Can you provide this on the day of the exam?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need assistance"
+      ],
+      "next": "exam_reason"
+    },
+    "exam_reason": {
+      "id": "exam_reason",
+      "question_text": "What is the reason for this PET scan?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "cancer diagnosis or staging",
+        "cancer treatment response monitoring",
+        "suspected cancer recurrence",
+        "neurological condition",
+        "cardiac evaluation",
+        "other"
+      ],
+      "next": "diabetes_check"
+    },
+    "diabetes_check": {
+      "id": "diabetes_check",
+      "question_text": "Does the patient have diabetes? Blood sugar control is critical for accurate PET scan results.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "diabetes_check == 'yes'",
+          "goto": "diabetes_management_instructions"
+        },
+        {
+          "condition": "diabetes_check == 'no' || diabetes_check == 'not sure'",
+          "goto": "recent_chemotherapy"
+        }
+      ]
+    },
+    "diabetes_management_instructions": {
+      "id": "diabetes_management_instructions",
+      "question_text": "For diabetic patients, blood sugar must be below 200 mg/dL. You'll need to coordinate insulin/medication timing with our team. Your blood sugar will be checked before the scan. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need detailed instructions"
+      ],
+      "next": "recent_chemotherapy"
+    },
+    "recent_chemotherapy": {
+      "id": "recent_chemotherapy",
+      "question_text": "Has the patient received chemotherapy, radiation therapy, or growth factor injections in the past 2-4 weeks?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "recent_chemotherapy == 'yes'",
+          "goto": "treatment_timing_note"
+        },
+        {
+          "condition": "recent_chemotherapy == 'no' || recent_chemotherapy == 'not sure'",
+          "goto": "recent_surgery_or_biopsy"
+        }
+      ]
+    },
+    "treatment_timing_note": {
+      "id": "treatment_timing_note",
+      "question_text": "Recent cancer treatments can affect PET scan results. Ideally, PET scans should be done 2-4 weeks after chemotherapy/radiation. Our team will coordinate optimal timing with your oncologist. Is that acceptable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no, need urgent scan"
+      ],
+      "next": "recent_surgery_or_biopsy"
+    },
+    "recent_surgery_or_biopsy": {
+      "id": "recent_surgery_or_biopsy",
+      "question_text": "Has the patient had any surgery or biopsies in the past 3-4 weeks in the area being scanned?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": "weight_check"
+    },
+    "weight_check": {
+      "id": "weight_check",
+      "question_text": "What is the patient's approximate weight? This is needed to calculate the correct radiotracer dose.",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 20,
+        "max": 500
+      },
+      "next": [
+        {
+          "condition": "weight_check > 350",
+          "goto": "weight_limit_note"
+        },
+        {
+          "condition": "weight_check <= 350",
+          "goto": "claustrophobia_check"
+        }
+      ]
+    },
+    "weight_limit_note": {
+      "id": "weight_limit_note",
+      "question_text": "Our PET/CT scanner has a weight limit of 350-400 pounds. We may need to verify equipment capacity. Our team will confirm this with you. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "claustrophobia_check"
+    },
+    "claustrophobia_check": {
+      "id": "claustrophobia_check",
+      "question_text": "Does the patient have claustrophobia (fear of enclosed spaces)? PET scans take 30-60 minutes lying still in the scanner.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "mild"
+      ],
+      "next": [
+        {
+          "condition": "claustrophobia_check == 'yes'",
+          "goto": "anxiety_management_note"
+        },
+        {
+          "condition": "claustrophobia_check == 'no' || claustrophobia_check == 'mild'",
+          "goto": "fasting_instructions"
+        }
+      ]
+    },
+    "anxiety_management_note": {
+      "id": "anxiety_management_note",
+      "question_text": "For patients with claustrophobia, we can provide anxiety medication with physician approval. Please discuss this with your doctor before the scan. Should we note this?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "fasting_instructions"
+    },
+    "fasting_instructions": {
+      "id": "fasting_instructions",
+      "question_text": "You must fast for 6 hours before the PET scan (no food, only water). No chewing gum, mints, or candy. Is that manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "have concerns"
+      ],
+      "next": "physical_activity_restriction"
+    },
+    "physical_activity_restriction": {
+      "id": "physical_activity_restriction",
+      "question_text": "For 24 hours before the scan, avoid strenuous exercise as it can affect tracer uptake. Light activity only. Can you follow this restriction?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "procedure_timeline"
+    },
+    "procedure_timeline": {
+      "id": "procedure_timeline",
+      "question_text": "Plan for 2-3 hours total: Check-in, radiotracer injection, 60-minute wait period, then 30-45 minute scan. You'll need to rest quietly during the wait period. Is this timeline manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need shorter appointment"
+      ],
+      "next": "post_scan_instructions"
+    },
+    "post_scan_instructions": {
+      "id": "post_scan_instructions",
+      "question_text": "After the scan, drink plenty of fluids to help eliminate the radiotracer. Avoid close contact with pregnant women and small children for 6-12 hours. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need more details"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the PET scan.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

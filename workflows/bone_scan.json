@@ -1,0 +1,220 @@
+{
+  "workflow_id": "BONE_SCAN_V1",
+  "modality": "Nuclear Medicine",
+  "study": "Bone Scan",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 120
+      },
+      "next": "gender"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'female' && age >= 18",
+          "goto": "pregnancy_breastfeeding_check"
+        },
+        {
+          "condition": "gender == 'female' && age < 18",
+          "goto": "exam_reason"
+        },
+        {
+          "condition": "gender == 'male'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "pregnancy_breastfeeding_check": {
+      "id": "pregnancy_breastfeeding_check",
+      "question_text": "Is the patient currently pregnant or breastfeeding? Bone scans use radioactive tracers which are not safe during pregnancy or breastfeeding.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_breastfeeding_check == 'yes'",
+          "goto": "pregnancy_contraindication"
+        },
+        {
+          "condition": "pregnancy_breastfeeding_check == 'not sure'",
+          "goto": "pregnancy_verification_needed"
+        },
+        {
+          "condition": "pregnancy_breastfeeding_check == 'no'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "pregnancy_contraindication": {
+      "id": "pregnancy_contraindication",
+      "question_text": "Bone scans are generally not performed on pregnant or breastfeeding patients due to radioactive tracer exposure. We will need to discuss alternative imaging with your physician. Should we note this and have our team contact you?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "exam_reason"
+    },
+    "pregnancy_verification_needed": {
+      "id": "pregnancy_verification_needed",
+      "question_text": "If you're unsure about pregnancy, a pregnancy test is required before the bone scan. Is that acceptable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "exam_reason"
+    },
+    "exam_reason": {
+      "id": "exam_reason",
+      "question_text": "What is the reason for this bone scan?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "bone pain or fracture",
+        "cancer staging or monitoring",
+        "suspected bone infection",
+        "follow-up from previous scan",
+        "other"
+      ],
+      "next": "recent_barium_studies"
+    },
+    "recent_barium_studies": {
+      "id": "recent_barium_studies",
+      "question_text": "Has the patient had any barium studies (like barium swallow or barium enema) in the past 72 hours? Barium can interfere with bone scan imaging.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "recent_barium_studies == 'yes'",
+          "goto": "barium_delay_note"
+        },
+        {
+          "condition": "recent_barium_studies == 'no' || recent_barium_studies == 'not sure'",
+          "goto": "allergy_check"
+        }
+      ]
+    },
+    "barium_delay_note": {
+      "id": "barium_delay_note",
+      "question_text": "If you've had a recent barium study, we may need to reschedule your bone scan for at least 3 days later to ensure accurate imaging. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no, need more information"
+      ],
+      "next": "allergy_check"
+    },
+    "allergy_check": {
+      "id": "allergy_check",
+      "question_text": "Does the patient have any allergies to medications or radioactive tracers?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": "kidney_function_check"
+    },
+    "kidney_function_check": {
+      "id": "kidney_function_check",
+      "question_text": "Does the patient have any kidney problems or kidney disease?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "kidney_function_check == 'yes'",
+          "goto": "hydration_importance_note"
+        },
+        {
+          "condition": "kidney_function_check == 'no' || kidney_function_check == 'not sure'",
+          "goto": "procedure_timeline_explanation"
+        }
+      ]
+    },
+    "hydration_importance_note": {
+      "id": "hydration_importance_note",
+      "question_text": "For patients with kidney issues, staying well-hydrated before and after the scan is especially important to help eliminate the radioactive tracer. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "procedure_timeline_explanation"
+    },
+    "procedure_timeline_explanation": {
+      "id": "procedure_timeline_explanation",
+      "question_text": "A bone scan is a two-part procedure: First, you'll receive a radioactive tracer injection. Then, you'll return 2-4 hours later for the actual scan. The total scan time is about 30-60 minutes. Is this time commitment manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "need to discuss scheduling"
+      ],
+      "next": "hydration_instructions"
+    },
+    "hydration_instructions": {
+      "id": "hydration_instructions",
+      "question_text": "Between the injection and scan, you should drink 4-6 glasses of water and empty your bladder frequently. This helps clear the tracer from soft tissues. Is that manageable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "have concerns"
+      ],
+      "next": "metal_jewelry_note"
+    },
+    "metal_jewelry_note": {
+      "id": "metal_jewelry_note",
+      "question_text": "Please remove all metal jewelry and objects before the scan, as they can interfere with imaging. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the bone scan.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

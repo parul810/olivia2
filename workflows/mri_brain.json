@@ -1,0 +1,195 @@
+{
+  "workflow_id": "MRI_BRAIN_V1",
+  "modality": "MRI",
+  "study": "Brain",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 120
+      },
+      "next": [
+        {
+          "condition": "age < 6",
+          "goto": "pediatric_sedation_check"
+        },
+        {
+          "condition": "age >= 6",
+          "goto": "gender"
+        }
+      ]
+    },
+    "pediatric_sedation_check": {
+      "id": "pediatric_sedation_check",
+      "question_text": "For children under 6 years, sedation or anesthesia may be required to remain still during the scan. Is the patient able to stay still for 30-45 minutes?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": "gender"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'female' && age >= 18",
+          "goto": "pregnancy_check"
+        },
+        {
+          "condition": "gender == 'female' && age < 18",
+          "goto": "metal_screening"
+        },
+        {
+          "condition": "gender == 'male'",
+          "goto": "metal_screening"
+        }
+      ]
+    },
+    "pregnancy_check": {
+      "id": "pregnancy_check",
+      "question_text": "Is the patient currently pregnant or possibly pregnant?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_check == 'yes'",
+          "goto": "pregnancy_warning"
+        },
+        {
+          "condition": "pregnancy_check == 'no' || pregnancy_check == 'not sure'",
+          "goto": "metal_screening"
+        }
+      ]
+    },
+    "pregnancy_warning": {
+      "id": "pregnancy_warning",
+      "question_text": "For pregnant patients, MRI requires radiologist approval. We will need to verify this before proceeding. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "metal_screening"
+    },
+    "metal_screening": {
+      "id": "metal_screening",
+      "question_text": "Does the patient have any metal implants, pacemaker, or metallic objects in their body (like surgical clips, metal fragments, cochlear implants)?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "metal_screening == 'yes'",
+          "goto": "metal_details_required"
+        },
+        {
+          "condition": "metal_screening == 'no'",
+          "goto": "contrast_check"
+        },
+        {
+          "condition": "metal_screening == 'not sure'",
+          "goto": "metal_questionnaire_needed"
+        }
+      ]
+    },
+    "metal_details_required": {
+      "id": "metal_details_required",
+      "question_text": "We will need detailed information about the metal implant before scheduling. I will connect you to a staff member to assist you further on this. Is that acceptable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "contrast_check",
+      "human_escalation": true
+    },
+    "metal_questionnaire_needed": {
+      "id": "metal_questionnaire_needed",
+      "question_text": "You will need to complete a detailed metal screening questionnaire before the MRI. This is for your safety. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "contrast_check"
+    },
+    "contrast_check": {
+      "id": "contrast_check",
+      "question_text": "This MRI may require contrast dye (gadolinium). Do you have any kidney problems or allergies to contrast agents?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "contrast_check == 'yes'",
+          "goto": "kidney_function_note"
+        },
+        {
+          "condition": "contrast_check == 'no' || contrast_check == 'not sure'",
+          "goto": "claustrophobia_check"
+        }
+      ]
+    },
+    "kidney_function_note": {
+      "id": "kidney_function_note",
+      "question_text": "For patients with kidney issues, we may need recent kidney function test results before administering contrast. Our team will contact you about this. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "claustrophobia_check"
+    },
+    "claustrophobia_check": {
+      "id": "claustrophobia_check",
+      "question_text": "Does the patient have claustrophobia (fear of enclosed spaces)?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "mild"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the MRI scan.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

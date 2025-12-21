@@ -1,0 +1,195 @@
+{
+  "workflow_id": "XRAY_CHEST_V1",
+  "modality": "X-Ray",
+  "study": "Chest",
+  "version": "1.0",
+  "entry_question": "age",
+  "questions": {
+    "age": {
+      "id": "age",
+      "question_text": "What is the patient's age?",
+      "answer_type": "number",
+      "required": true,
+      "validations": {
+        "min": 0,
+        "max": 120
+      },
+      "next": [
+        {
+          "condition": "age < 5",
+          "goto": "pediatric_support_note"
+        },
+        {
+          "condition": "age >= 5 && age < 18",
+          "goto": "pediatric_radiation_note"
+        },
+        {
+          "condition": "age >= 18",
+          "goto": "gender"
+        }
+      ]
+    },
+    "pediatric_support_note": {
+      "id": "pediatric_support_note",
+      "question_text": "For children under 5 years, a parent or guardian must be present during the X-ray for positioning and support. Is a parent/guardian available?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "pediatric_radiation_note"
+    },
+    "pediatric_radiation_note": {
+      "id": "pediatric_radiation_note",
+      "question_text": "For pediatric patients, we use the lowest radiation dose settings and protective shielding. A parent/guardian must accompany the child. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes"
+      ],
+      "next": "gender"
+    },
+    "gender": {
+      "id": "gender",
+      "question_text": "Is the patient male or female?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "male",
+        "female"
+      ],
+      "next": [
+        {
+          "condition": "gender == 'female' && age >= 18",
+          "goto": "pregnancy_screening"
+        },
+        {
+          "condition": "gender == 'female' && age < 18",
+          "goto": "exam_reason"
+        },
+        {
+          "condition": "gender == 'male'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "pregnancy_screening": {
+      "id": "pregnancy_screening",
+      "question_text": "Is the patient currently pregnant or possibly pregnant? This is important because X-rays use radiation.",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "pregnancy_screening == 'yes'",
+          "goto": "pregnancy_alert"
+        },
+        {
+          "condition": "pregnancy_screening == 'not sure'",
+          "goto": "pregnancy_test_recommendation"
+        },
+        {
+          "condition": "pregnancy_screening == 'no'",
+          "goto": "exam_reason"
+        }
+      ]
+    },
+    "pregnancy_alert": {
+      "id": "pregnancy_alert",
+      "question_text": "X-rays should be avoided during pregnancy when possible. We will use maximum shielding and minimum necessary exposure. Your physician will determine if this X-ray is medically necessary. Is that understood?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no"
+      ],
+      "next": "exam_reason"
+    },
+    "pregnancy_test_recommendation": {
+      "id": "pregnancy_test_recommendation",
+      "question_text": "If you're unsure about pregnancy, we recommend taking a pregnancy test before the X-ray. Would you like us to note this concern?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no, proceed with X-ray"
+      ],
+      "next": "exam_reason"
+    },
+    "exam_reason": {
+      "id": "exam_reason",
+      "question_text": "What is the reason for this chest X-ray?",
+      "answer_type": "text",
+      "required": true,
+      "next": "previous_chest_xray"
+    },
+    "previous_chest_xray": {
+      "id": "previous_chest_xray",
+      "question_text": "Has the patient had chest X-rays before?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": [
+        {
+          "condition": "previous_chest_xray == 'yes'",
+          "goto": "comparison_images"
+        },
+        {
+          "condition": "previous_chest_xray == 'no' || previous_chest_xray == 'not sure'",
+          "goto": "positioning_instructions"
+        }
+      ]
+    },
+    "comparison_images": {
+      "id": "comparison_images",
+      "question_text": "Do you have previous chest X-ray images or reports for comparison?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes, will bring them",
+        "no",
+        "will request from previous facility"
+      ],
+      "next": "positioning_instructions"
+    },
+    "positioning_instructions": {
+      "id": "positioning_instructions",
+      "question_text": "For this chest X-ray, you'll need to remove clothing from the waist up and wear a gown. Metal objects (jewelry) must be removed. Is that acceptable?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "have concerns"
+      ],
+      "next": "breathing_instructions"
+    },
+    "breathing_instructions": {
+      "id": "breathing_instructions",
+      "question_text": "During the X-ray, you'll be asked to take a deep breath and hold it for a few seconds. Is the patient able to follow this instruction?",
+      "answer_type": "enum",
+      "required": true,
+      "options": [
+        "yes",
+        "no",
+        "not sure"
+      ],
+      "next": "end"
+    },
+    "end": {
+      "id": "end",
+      "question_text": "Thank you. We have all the required information to proceed with scheduling the chest X-ray.",
+      "answer_type": "none",
+      "required": false
+    }
+  }
+}

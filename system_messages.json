@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "no_scan_specified": "Alright, to proceed I’ll need a few more details. Could you please tell me the scan mentioned in your referral letter?",
+    "scan_details_guidance": "Please refer to your doctor’s referral. There should be a section called something like ‘Requested Test’, ‘Requested Scan’, or ‘Examination’. Could you read out what’s written there?",
+    "exit_message": "Thank you for contacting us. If you have any radiology-related questions in the future, feel free to ask!",
+    "post_procedure_handoff": "I understand you're experiencing symptoms after your procedure. Please wait while I connect you with a staff member who shall attend to your concern."
+  }
+}
