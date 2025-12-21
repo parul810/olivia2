@@ -76,16 +76,17 @@ def run_conversation(user_input: str, thread_id: str = "default"):
         if not state.get("workflow_started", True) and not state.get("workflow_id"):
             user_lower = user_input.lower()
             
-            # Quick check: if input looks like a medical/post-procedure symptom,
+            # Quick check: if input looks like a POST-PROCEDURE symptom,
             # bypass exam routing and let the graph handle escalation via detect_intent.
-            symptom_keywords = [
-                "pain", "bleeding", "dizziness", "faint", "shortness of breath",
-                "redness", "swelling", "fever", "infection", "rash", "rashes",
+            # IMPORTANT: Only check for symptoms with clear radiology/procedure context
+            # to avoid treating general health complaints as escalations
+            post_procedure_keywords = [
                 "since the procedure", "after the procedure", "post procedure",
                 "after my scan", "since my scan", "after the injection", "after injection",
-                "steroid injection", "injection site", "since yesterday", "since last week"
+                "after my mri", "after my ct", "after my ultrasound", "after my x-ray",
+                "since the scan", "since my mri", "since my ct", "since the injection"
             ]
-            is_symptom = any(kw in user_lower for kw in symptom_keywords)
+            is_symptom = any(kw in user_lower for kw in post_procedure_keywords)
             
             # Use LLM to classify if this is a question or booking request
             from agents import get_intent_agent
@@ -135,16 +136,17 @@ def run_conversation(user_input: str, thread_id: str = "default"):
         # NEW CONVERSATION - process user input directly (no greeting)
         user_lower = user_input.lower()
         
-        # Quick check for obvious medical/post-procedure symptoms.
-        symptom_keywords = [
-            "pain", "bleeding", "dizziness", "faint", "shortness of breath",
-            "redness", "swelling", "fever", "infection", "rash", "rashes",
-            "heart attack", "chest pain",
+        # Quick check for obvious POST-PROCEDURE symptoms with radiology context.
+        # IMPORTANT: Only check for symptoms with clear radiology/procedure context
+        # to avoid treating general health complaints as escalations
+        post_procedure_keywords = [
             "since the procedure", "after the procedure", "post procedure",
             "after my scan", "since my scan", "after the injection", "after injection",
-            "steroid injection", "injection site", "since yesterday", "since last week"
+            "after my mri", "after my ct", "after my ultrasound", "after my x-ray",
+            "since the scan", "since my mri", "since my ct", "since the injection",
+            "injection site"
         ]
-        is_symptom = any(kw in user_lower for kw in symptom_keywords)
+        is_symptom = any(kw in user_lower for kw in post_procedure_keywords)
         
         if is_symptom:
             # Treat as a potential escalation case; let the graph's detect_intent handle it

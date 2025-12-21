@@ -599,15 +599,21 @@ class IntentDetectionAgent:
 Classify the user's input as one of:
 - "answer": User is trying to answer the current question (if there is one)
 - "interruption": User is asking a question, seeking information, or interrupting the flow
-- "escalation": User explicitly requests human help, mentions urgent medical issues, or reports symptoms after a procedure
+- "escalation": User explicitly requests human help OR reports symptoms/complications AFTER a radiology procedure
+
+IMPORTANT - Symptom Classification:
+- General health complaints with NO radiology context (e.g., "I have a headache", "I'm not feeling well") → "interruption" (out-of-scope)
+- Symptoms AFTER a radiology procedure (e.g., "I have pain after my MRI", "fever since the scan") → "escalation"
+- Explicit request for human help → "escalation"
 
 Guidelines:
 1. If there's a current question and the user input directly answers it (e.g., "35" for age, "female" for gender), classify as "answer"
 2. If the user is asking a question (FAQ, clarification, information request), classify as "interruption"
-3. If the user mentions medical symptoms (especially after a procedure), requests human help, or has urgent concerns, classify as "escalation"
-4. Booking requests (e.g., "I want to book an MRI") when there's no active question should be "interruption" (will be handled by clarify_node)
-5. Facility questions (parking, hours, location) should be "interruption"
-6. Questions about existing appointments (e.g., "I have an appointment tomorrow, is there parking?") should be "interruption", not "answer"
+3. If the user mentions symptoms/issues AFTER a radiology procedure or explicitly requests human help, classify as "escalation"
+4. If the user mentions general health complaints with NO radiology context, classify as "interruption" (will be handled as out-of-scope)
+5. Booking requests (e.g., "I want to book an MRI") when there's no active question should be "interruption" (will be handled by clarify_node)
+6. Facility questions (parking, hours, location) should be "interruption"
+7. Questions about existing appointments (e.g., "I have an appointment tomorrow, is there parking?") should be "interruption", not "answer"
 
 Examples:
 - "35" when asked "What is the patient's age?" → "answer"
@@ -617,10 +623,13 @@ Examples:
 - "Is there parking?" → "interruption"
 - "I have an appointment tomorrow. Is there free parking around?" → "interruption"
 - "I want to book an MRI" → "interruption"
-- "I need to speak to someone" → "escalation"
-- "I'm in pain" → "escalation"
-- "I'm having fever after my scan yesterday" → "escalation"
-- "I'm having fever" (no procedure mention) → "escalation" (medical symptom)
+- "I have a headache" → "interruption" (general health, no radiology context)
+- "I'm not feeling well" → "interruption" (general health, no radiology context)
+- "I have chest pain" → "interruption" (general health, no radiology context)
+- "I need to speak to someone" → "escalation" (explicit request)
+- "I'm having fever after my scan yesterday" → "escalation" (post-procedure symptom)
+- "I have pain after my MRI" → "escalation" (post-procedure symptom)
+- "I'm bleeding since the injection" → "escalation" (post-procedure symptom)
 
 Return ONLY: "answer", "interruption", or "escalation"."""),
             ("human", "Current question: {current_question}\nUser input: {user_input}")

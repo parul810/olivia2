@@ -1073,6 +1073,65 @@ Return ONLY the classification."""),
                 # It's a question - set workflow_id for pricing lookup but don't start workflow
                 workflow_id = workflow_mapping_final[exam_code_final]
     
+    # CRITICAL: Check if this is a general health complaint (out-of-scope) BEFORE calling clarify agent
+    # These should NOT be escalated, but politely redirected
+    if not workflow_started:
+        # Use LLM to detect if this is a general health complaint with no radiology context
+        from langchain_core.prompts import ChatPromptTemplate
+        from langchain_openai import ChatOpenAI
+        
+        llm_health = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+        health_prompt = ChatPromptTemplate.from_messages([
+            ("system", """You are a classifier that determines if a user input is a GENERAL HEALTH COMPLAINT with no radiology context.
+
+General health complaints are statements about current medical symptoms, pain, or illness that are NOT related to:
+- A radiology procedure/scan (past or upcoming)
+- Booking a radiology exam
+- Questions about radiology services
+
+Examples of GENERAL HEALTH COMPLAINTS (out-of-scope):
+- "I have a headache"
+- "I'm not feeling well"
+- "I have chest pain"
+- "My stomach hurts"
+- "I'm having fever"
+- "I'm dizzy"
+- "I can't sleep"
+
+Examples of RADIOLOGY-RELATED (in-scope):
+- "I have pain after my MRI yesterday" (post-procedure)
+- "I'm having fever since the scan" (post-procedure)
+- "I need to book a CT scan for my headache" (booking request)
+- "What causes headaches?" (general question, not a complaint)
+- "Is there parking?" (facility question)
+
+Return ONLY: "GENERAL_HEALTH" if it's a general health complaint, or "RADIOLOGY_RELATED" if it's in-scope."""),
+            ("human", "User input: {user_input}")
+        ])
+        
+        try:
+            health_response = llm_health.invoke(health_prompt.format_messages(user_input=user_input))
+            health_classification = health_response.content.strip().upper()
+            
+            if "GENERAL_HEALTH" in health_classification:
+                # This is a general health complaint - provide out-of-scope message
+                out_of_scope_msg = AIMessage(
+                    content=(
+                        "I'm a radiology booking assistant and can only help with scheduling imaging exams like MRI, CT, ultrasound, and X-rays. "
+                        "For general health concerns or symptoms, please contact your primary care physician or visit an urgent care facility. "
+                        "\n\nIf you need to book a radiology exam, I'm happy to help with that!"
+                    )
+                )
+                return {
+                    **state,
+                    "messages": messages + [out_of_scope_msg],
+                    "resume_node": None,
+                    "awaiting_continuation": False
+                }
+        except Exception:
+            # If LLM fails, continue with normal clarify agent
+            pass
+    
     # Only call clarify agent if we've confirmed this is NOT a specific exam selection
     clarify_agent = get_clarify_agent()
     workflow_context = {
