@@ -141,7 +141,9 @@ Valid options: {', '.join(options)}
 
 IMPORTANT: Handle variations and normalize responses:
 - Affirmative: "yes", "ok", "okay", "sure", "fine", "alright", "yep", "yeah", "yup", "absolutely", "definitely" → "yes"
-- Negative: "no", "nope", "nah", "not really", "not at all" → "no"
+- Pregnancy context: "possibly pregnant", "might be pregnant", "could be pregnant", "maybe pregnant" → "yes"
+- Negative: "no", "nope", "nah", "not really", "not at all", "definitely not" → "no"
+- Unsure: "not sure", "don't know", "unsure", "uncertain", "maybe" → "not sure" (if available)
 
 Return ONLY one of the valid options (exact match, case-sensitive) or "none" if unclear."""),
                 ("human", "User response: {user_input}")
