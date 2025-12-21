@@ -134,7 +134,7 @@ def process_message(message: str, history: list, session_id: str = "default") ->
 def create_chat_interface():
     """Create and configure the Gradio chat interface."""
     
-    with gr.Blocks(title="OLIVIA V2 - Radiology Booking Assistant", theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(title="OLIVIA V2 - Radiology Booking Assistant") as demo:
         
         # Header
         gr.HTML("""
@@ -259,8 +259,7 @@ def main():
         server_port=server_port,
         share=share_link,  # Set GRADIO_SHARE=true for public link
         show_error=True,
-        show_api=False,
-        favicon_emoji="🏥"
+        inbrowser=True  # Auto-open in browser
     )
 
 
