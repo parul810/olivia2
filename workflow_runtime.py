@@ -182,17 +182,41 @@ Return ONLY: "AFFIRMATIVE", "INTERRUPTION", or "NEGATIVE"."""),
     
     # Get current question text for context (if we have an active question)
     workflow_id = state.get("workflow_id")
+    workflow_started = state.get("workflow_started", False)
     current_question_text = None
+    question_answer_type = None
     if workflow_id and current_node:
         registry = get_registry()
         workflow = registry.get_workflow(workflow_id)
         if workflow:
             question_config = workflow.get("questions", {}).get(current_node, {})
             current_question_text = question_config.get("question_text")
+            question_answer_type = question_config.get("answer_type")
+    
+    # CRITICAL: If we have an active workflow question that expects an answer,
+    # and the user input is short and simple (like "yes", "no", a number, etc.),
+    # strongly bias towards classifying it as an "answer" not an "interruption"
+    is_likely_answer = False
+    if current_question_text and question_answer_type and workflow_started:
+        user_input_lower = last_message.content.lower().strip()
+        # Check for common answer patterns
+        if question_answer_type == "enum":
+            # For enum questions, short responses are almost always answers
+            if len(user_input_lower.split()) <= 3:  # 3 words or less
+                is_likely_answer = True
+        elif question_answer_type == "number":
+            # For number questions, check if it's numeric
+            if user_input_lower.replace('.', '').replace('-', '').isdigit():
+                is_likely_answer = True
     
     # Use LLM-based intent detection for all classification
     # This is more reliable than keyword matching and handles edge cases better
     intent = intent_agent.detect_intent(last_message.content, current_question_text)
+    
+    # Override classification if we strongly believe it's an answer
+    if is_likely_answer and intent == "interruption":
+        print(f"[DEBUG detect_intent] Overriding 'interruption' to 'answer' for short response: '{last_message.content[:50]}'")
+        intent = "answer"
     
     return {**state, "intent": intent}
 
