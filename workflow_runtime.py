@@ -694,6 +694,58 @@ def clarify_node(state: ConversationState, config: RunnableConfig) -> Conversati
             "MAMMOGRAPHY": "MAMMOGRAPHY_V1",
         }
         
+        # CRITICAL: Check if user is requesting a GENERIC modality (e.g., "MRI Knee", "CT Spine")
+        # These are classified as MRI_GENERIC, CT_GENERIC, etc. by the router
+        # We need to inform the user about available exams for that modality
+        if exam_code and exam_code.endswith("_GENERIC"):
+            modality = exam_code.split("_")[0]  # Extract modality (e.g., "MRI" from "MRI_GENERIC")
+            
+            # Map modality codes to user-friendly names and available exams
+            modality_info = {
+                "US": {
+                    "name": "Ultrasound",
+                    "exams": ["Ultrasound - Abdomen", "Ultrasound - Pelvic", "Ultrasound - Pregnancy"]
+                },
+                "MRI": {
+                    "name": "MRI",
+                    "exams": ["MRI - Brain"]
+                },
+                "XRAY": {
+                    "name": "X-Ray",
+                    "exams": ["X-Ray - Chest"]
+                },
+                "CT": {
+                    "name": "CT Scan",
+                    "exams": ["CT Scan - Abdomen"]
+                },
+                "NUCMED": {
+                    "name": "Nuclear Medicine",
+                    "exams": ["PET Scan", "Thyroid Scan", "Bone Scan"]
+                },
+                "MAMMO": {
+                    "name": "Mammography",
+                    "exams": ["Mammography"]
+                }
+            }
+            
+            if modality in modality_info:
+                info = modality_info[modality]
+                exam_list = "\n".join([f"• {exam}" for exam in info["exams"]])
+                unsupported_msg = AIMessage(
+                    content=(
+                        f"I understand you're looking for a {info['name'].lower()} scan. "
+                        f"Currently, I can help you book the following {info['name'].lower()} exam(s):\n\n"
+                        f"{exam_list}\n\n"
+                        f"Which of these exams would you like to book?"
+                    )
+                )
+                return {
+                    **state,
+                    "messages": messages + [unsupported_msg],
+                    "resume_node": None,
+                    "awaiting_continuation": False
+                }
+        
         # If specific exam detected (not generic, not UNKNOWN), check if it's a question or booking request
         # If it's a question (e.g., "What is the cost of MRI Brain?"), answer the question first
         # If it's a booking request (e.g., "I want to book MRI Brain"), start workflow immediately
@@ -813,6 +865,55 @@ Return ONLY: "DONE" or "CONTINUE"."""),
             "BONE_SCAN": "BONE_SCAN_V1",
             "MAMMOGRAPHY": "MAMMOGRAPHY_V1",
         }
+        
+        # CRITICAL: Check if user is requesting a GENERIC modality (safety check)
+        if exam_code_safety and exam_code_safety.endswith("_GENERIC"):
+            modality_safety = exam_code_safety.split("_")[0]
+            modality_info_safety = {
+                "US": {
+                    "name": "Ultrasound",
+                    "exams": ["Ultrasound - Abdomen", "Ultrasound - Pelvic", "Ultrasound - Pregnancy"]
+                },
+                "MRI": {
+                    "name": "MRI",
+                    "exams": ["MRI - Brain"]
+                },
+                "XRAY": {
+                    "name": "X-Ray",
+                    "exams": ["X-Ray - Chest"]
+                },
+                "CT": {
+                    "name": "CT Scan",
+                    "exams": ["CT Scan - Abdomen"]
+                },
+                "NUCMED": {
+                    "name": "Nuclear Medicine",
+                    "exams": ["PET Scan", "Thyroid Scan", "Bone Scan"]
+                },
+                "MAMMO": {
+                    "name": "Mammography",
+                    "exams": ["Mammography"]
+                }
+            }
+            
+            if modality_safety in modality_info_safety:
+                info_safety = modality_info_safety[modality_safety]
+                exam_list_safety = "\n".join([f"• {exam}" for exam in info_safety["exams"]])
+                unsupported_msg_safety = AIMessage(
+                    content=(
+                        f"I understand you're looking for a {info_safety['name'].lower()} scan. "
+                        f"Currently, I can help you book the following {info_safety['name'].lower()} exam(s):\n\n"
+                        f"{exam_list_safety}\n\n"
+                        f"Which of these exams would you like to book?"
+                    )
+                )
+                return {
+                    **state,
+                    "messages": messages + [unsupported_msg_safety],
+                    "resume_node": None,
+                    "awaiting_continuation": False
+                }
+        
         if exam_code_safety and exam_code_safety in workflow_mapping_safety:
             # Use LLM to classify if this is a question or exam selection
             intent_agent = get_intent_agent()

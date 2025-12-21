@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+logs/
+.git/
+.vscode/
+target/
+.venv/
+__pycache__/
+*.lock
+*.zip
+*.csv
+*.json
