@@ -267,8 +267,18 @@ def run_conversation(user_input: str, thread_id: str = "default"):
             if isinstance(msg, AIMessage):
                 ai_messages_this_turn.append(msg.content)
     
-    # Combine messages with double newline
-    response_text = "\n\n".join(ai_messages_this_turn) if ai_messages_this_turn else "I'm processing your request..."
+    # IMPORTANT: If we're in an active workflow (awaiting_user=True and workflow_started=True),
+    # only return the LAST AI message (the next question), not all messages.
+    # This prevents explanatory clarifications from appearing before workflow questions.
+    workflow_started = result_state.get("workflow_started", False)
+    awaiting_user = result_state.get("awaiting_user", False)
+    
+    if workflow_started and awaiting_user and len(ai_messages_this_turn) > 1:
+        # Only keep the last message (the actual question)
+        response_text = ai_messages_this_turn[-1]
+    else:
+        # Combine messages with double newline
+        response_text = "\n\n".join(ai_messages_this_turn) if ai_messages_this_turn else "I'm processing your request..."
     
     # --- Log to LangSmith ---
     done = result_state.get("done", False)

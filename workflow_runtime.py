@@ -1246,9 +1246,8 @@ def ask_node(state: ConversationState, config: RunnableConfig) -> ConversationSt
         print(f"[WARNING] ask_node: No question_text for node '{current_node}'")
         return state
     
-    # Add question to messages
+    # Add question to messages (no additional context or explanations)
     new_message = AIMessage(content=question_text)
-    
     
     return {**state, "messages": messages + [new_message]}
 
