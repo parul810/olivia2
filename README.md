@@ -59,7 +59,6 @@ The kernel `radiology_booking` has been registered:
 Before running the system, make sure to set the following in your `.env` file:
 
 ### Required
-- `ANTHROPIC_API_KEY`: Your Anthropic API key for Claude
 - `OPENAI_API_KEY`: Your OpenAI API key for GPT models
 
 ### Optional - LangSmith Monitoring
