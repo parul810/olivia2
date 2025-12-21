@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Cursor
+.cursor/
+
+# Generated files
+graph_visualization.png
+graph_visualization.mmd
+generate_png.py
+visualize_graph.py
+
+# Old/deprecated files
+OLD/
+
+# Test outputs
+*.log
+test_*.py.bak
