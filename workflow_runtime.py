@@ -1408,8 +1408,8 @@ def workflow_complete_node(state: ConversationState, config: RunnableConfig) -> 
                             "awaiting_user": True
                         }
                     
-                    # Check if user confirmed (yes, ok, okay, sure, etc.)
-                    confirmation_phrases = ["yes", "ok", "okay", "sure", "fine", "alright", "yep", "yeah", "yup", "absolutely", "definitely", "correct", "right", "agreed"]
+                    # Check if user confirmed (yes, ok, okay, sure, proceed, etc.)
+                    confirmation_phrases = ["yes", "ok", "okay", "sure", "fine", "alright", "yep", "yeah", "yup", "absolutely", "definitely", "correct", "right", "agreed", "proceed", "continue", "go ahead", "confirm"]
                     is_confirmed = any(phrase in last_user_msg for phrase in confirmation_phrases)
                     
                     # Check if user declined (no, nope, nah, etc.)

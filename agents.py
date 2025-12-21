@@ -114,8 +114,25 @@ Return ONLY the numeric value (can be decimal) or "none" if you cannot extract a
         has_no = any(opt.lower() == "no" for opt in options)
         is_yes_no = has_yes and has_no
         
+        # Check if this is a confirmation question (only "yes" option)
+        is_confirmation = len(options) == 1 and options[0].lower() == "yes"
+        
         # Build appropriate prompt based on question type
-        if is_yes_no:
+        if is_confirmation:
+            # Single "yes" confirmation questions - accept common affirmative responses
+            prompt = ChatPromptTemplate.from_messages([
+                ("system", f"""Extract the answer from the user's response to a confirmation question.
+
+Question: {question_text}
+Valid option: {options[0]}
+
+IMPORTANT: The user is confirming they understand or agree. Accept any affirmative response:
+- "yes", "ok", "okay", "sure", "understood", "got it", "fine", "alright", "yep", "yeah", "yup", "correct", "right", "agreed" → "yes"
+
+Return ONLY "yes" if the response is affirmative, or "none" if clearly negative or unclear."""),
+                ("human", "User response: {user_input}")
+            ])
+        elif is_yes_no:
             prompt = ChatPromptTemplate.from_messages([
                 ("system", f"""Extract the answer from the user's response to a yes/no question.
 

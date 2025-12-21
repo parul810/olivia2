@@ -149,9 +149,9 @@ def create_chat_interface():
                         <h1 style="color: white; margin: 0; font-size: 1.8em; font-weight: 700;">OLIVIA AI</h1>
                         <p style="color: rgba(255, 255, 255, 0.95); margin: 5px 0 0 0; font-size: 0.95em;">Transforming Radiology Front Office | Powered by vEngage AI</p>
                     </div>
-                    <div style="text-align: right; color: white; font-size: 0.85em; opacity: 0.9;">
-                        <div><strong>Multi-Modality Support:</strong> MRI, CT, Ultrasound, X-Ray</div>
-                        <div style="margin-top: 3px;">24/7 Availability • Natural Language Understanding</div>
+                    <div style="text-align: right; font-size: 0.85em;">
+                        <div style="color: white;"><strong style="color: white;">Multi-Modality Support:</strong> MRI, CT, Ultrasound, X-Ray</div>
+                        <div style="margin-top: 3px; color: white;">24/7 Availability • Natural Language Understanding</div>
                     </div>
                 </div>
             </div>
@@ -195,13 +195,9 @@ def create_chat_interface():
         
         # Footer
         gr.HTML("""
-        <div style="margin-top: 20px; padding: 15px; background: linear-gradient(to right, #f8f9fa, #e9ecef); border-radius: 8px; text-align: center;">
-            <div style="color: #667eea; font-size: 0.9em; font-weight: 600; margin-bottom: 8px;">
-                Powered by vEngage AI
-            </div>
+        <div style="margin-top: 20px; padding: 12px; background: linear-gradient(to right, #f8f9fa, #e9ecef); border-radius: 8px; text-align: center;">
             <div style="color: #666; font-size: 0.85em;">
-                🔒 HIPAA Compliant • Secure & Private Conversations<br>
-                Built with LangGraph + OpenAI GPT-4 | Visit <a href="https://vengage.ai" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">vengage.ai</a>
+                Built with LangGraph + OpenAI GPT-4
             </div>
         </div>
         """)
