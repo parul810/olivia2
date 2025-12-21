@@ -1,21 +1,60 @@
-# Radiology Appointment Booking System
+# OLIVIA V2 - AI-Powered Radiology Booking Assistant
 
-A LangGraph-based radiology appointment booking system built in a Jupyter notebook.
+A sophisticated LangGraph-based radiology appointment booking system with LLM-powered intent classification and natural conversation handling.
 
-## Setup
+## 🎯 Features
 
-1. **Virtual Environment**: A virtual environment has been created at `venv/`
+- ✅ **LLM-Based Intent Classification** - No keyword matching, understands natural language
+- ✅ **10 Radiology Exam Workflows** - MRI, CT, Ultrasound, X-Ray, PET, and more
+- ✅ **Intelligent Interruption Handling** - Ask questions anytime during booking
+- ✅ **Dynamic Question Routing** - Context-aware responses
+- ✅ **Pricing Information** - On-demand cost estimates
+- ✅ **Web UI** - Beautiful Gradio interface for easy interaction
+- ✅ **LangSmith Integration** - Full conversation monitoring and debugging
 
-2. **Activate the environment**:
-   ```bash
-   source venv/bin/activate
-   ```
+## 🚀 Quick Start
 
-3. **Jupyter Kernel**: The kernel `radiology_booking` has been registered. 
-   - In your notebook, select the kernel: **Python (radiology_booking)**
-   - Or use the kernel selector in Jupyter/VSCode/Cursor
+### Option 1: Web UI (Recommended)
 
-## Environment Variables
+Launch the Gradio web interface:
+
+```bash
+# Simple one-command start
+./start_ui.sh
+```
+
+Or manually:
+
+```bash
+# Activate virtual environment
+source venv/bin/activate
+
+# Install dependencies (if not already installed)
+pip install -r requirements.txt
+
+# Launch the UI
+python gradio_app.py
+```
+
+The interface will open at: **http://localhost:7860**
+
+### Option 2: Command Line
+
+```bash
+# Activate virtual environment
+source venv/bin/activate
+
+# Run directly
+python main.py
+```
+
+### Option 3: Jupyter Notebook
+
+The kernel `radiology_booking` has been registered:
+- Select the kernel: **Python (radiology_booking)** in your notebook
+- Or use the kernel selector in Jupyter/VSCode/Cursor
+
+## 📋 Environment Variables
 
 Before running the system, make sure to set the following in your `.env` file:
 
@@ -28,7 +67,46 @@ Before running the system, make sure to set the following in your `.env` file:
 - `LANGSMITH_TRACING_V2`: Set to `true` to enable tracing (default: `false`)
 - `LANGSMITH_PROJECT`: Project name in LangSmith (default: `Olivia2`)
 
-## Usage
+## 💬 Using the Gradio Web UI
+
+The Gradio interface provides a beautiful, user-friendly way to interact with OLIVIA:
+
+### Features:
+- 🎨 **Modern Design** - Clean, professional interface
+- 💬 **Real-time Chat** - Smooth conversational experience
+- 🔄 **Session Management** - Each conversation maintains context
+- 📋 **Copy Responses** - Easy to copy important information
+- 🗑️ **Clear/Restart** - Start fresh anytime
+- 📱 **Responsive** - Works on desktop and mobile
+
+### Example Conversations:
+
+**Booking an Appointment:**
+```
+You: I want to book an MRI Brain scan
+OLIVIA: What is the patient's age?
+You: 35
+OLIVIA: Is the patient male or female?
+...
+```
+
+**Asking Questions:**
+```
+You: What is the cost of an ultrasound?
+OLIVIA: [Provides pricing information]
+You: Great, I'd like to book one
+OLIVIA: [Starts booking workflow]
+```
+
+**Interruptions Handled Naturally:**
+```
+OLIVIA: What is the patient's age?
+You: Before I answer, is there parking at your facility?
+OLIVIA: [Answers parking question]
+OLIVIA: Now, what is the patient's age?
+```
+
+## 🖥️ Command Line Usage
 
 ### Interactive CLI
 Run the interactive command-line interface:
@@ -36,7 +114,7 @@ Run the interactive command-line interface:
 python3 main.py
 ```
 
-### LangSmith Monitoring
+## 📊 LangSmith Monitoring
 The system includes comprehensive LangSmith integration for monitoring and tracing:
 
 **View Statistics:**
