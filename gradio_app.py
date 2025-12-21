@@ -69,7 +69,7 @@ def process_message(message: str, history: list, session_id: str = "default") ->
     
     Args:
         message: User's message string
-        history: List of [user_msg, bot_msg] tuples
+        history: List of message dictionaries with 'role' and 'content' keys
         session_id: Session identifier for thread management
     
     Returns:
@@ -106,11 +106,14 @@ def process_message(message: str, history: list, session_id: str = "default") ->
         # Format and add to history
         formatted_response = format_response(response)
         
-        # Add to history (Gradio format: list of [user, bot] pairs)
+        # Add to history (Gradio 6.x format: list of dicts with 'role' and 'content')
         if history is None:
             history = []
         
-        history.append([message, formatted_response])
+        # Append user message
+        history.append({"role": "user", "content": message})
+        # Append assistant message
+        history.append({"role": "assistant", "content": formatted_response})
         
         return history, ""
         
@@ -126,7 +129,9 @@ def process_message(message: str, history: list, session_id: str = "default") ->
         
         if history is None:
             history = []
-        history.append([message, error_msg])
+        # Add error messages in correct format
+        history.append({"role": "user", "content": message})
+        history.append({"role": "assistant", "content": error_msg})
         
         return history, ""
 
