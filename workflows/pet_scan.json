@@ -110,16 +110,8 @@
     "exam_reason": {
       "id": "exam_reason",
       "question_text": "What is the reason for this PET scan?",
-      "answer_type": "enum",
+      "answer_type": "text",
       "required": true,
-      "options": [
-        "cancer diagnosis or staging",
-        "cancer treatment response monitoring",
-        "suspected cancer recurrence",
-        "neurological condition",
-        "cardiac evaluation",
-        "other"
-      ],
       "next": "diabetes_check"
     },
     "diabetes_check": {

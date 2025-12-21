@@ -90,15 +90,8 @@
     "exam_reason": {
       "id": "exam_reason",
       "question_text": "What is the reason for this bone scan?",
-      "answer_type": "enum",
+      "answer_type": "text",
       "required": true,
-      "options": [
-        "bone pain or fracture",
-        "cancer staging or monitoring",
-        "suspected bone infection",
-        "follow-up from previous scan",
-        "other"
-      ],
       "next": "recent_barium_studies"
     },
     "recent_barium_studies": {

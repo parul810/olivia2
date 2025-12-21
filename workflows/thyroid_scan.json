@@ -123,16 +123,8 @@
     "exam_reason": {
       "id": "exam_reason",
       "question_text": "What is the reason for this thyroid scan?",
-      "answer_type": "enum",
+      "answer_type": "text",
       "required": true,
-      "options": [
-        "hyperthyroidism (overactive thyroid)",
-        "hypothyroidism (underactive thyroid)",
-        "thyroid nodules or lumps",
-        "goiter",
-        "thyroid cancer follow-up",
-        "other"
-      ],
       "next": "thyroid_medication_check"
     },
     "thyroid_medication_check": {
