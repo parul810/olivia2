@@ -183,9 +183,7 @@ def create_chat_interface():
             label="Chat with OLIVIA",
             height=500,
             show_label=True,
-            avatar_images=(None, "🤖"),
-            bubble_full_width=False,
-            show_copy_button=True
+            avatar_images=(None, "🤖")
         )
         
         # Input area
