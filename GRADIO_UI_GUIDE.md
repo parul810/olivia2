@@ -42,7 +42,7 @@ Then open your browser to: **http://localhost:7860**
 - **📤 Send Button** - Submit messages (or press Enter)
 - **🗑️ Clear Chat** - Remove conversation display
 - **🔄 New Conversation** - Start completely fresh
-- **📋 Copy Button** - Copy any response easily
+- **Select & Copy** - Select any text to copy responses
 
 ---
 
