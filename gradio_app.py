@@ -139,54 +139,40 @@ def process_message(message: str, history: list, session_id: str = "default") ->
 def create_chat_interface():
     """Create and configure the Gradio chat interface."""
     
-    with gr.Blocks(title="OLIVIA V2 - Radiology Booking Assistant") as demo:
+    with gr.Blocks(title="OLIVIA AI - vEngage Radiology Booking") as demo:
         
-        # Header
+        # Compact Header with integrated info
         gr.HTML("""
-            <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; margin-bottom: 20px;">
-                <h1 style="color: white; margin: 0; font-size: 2.5em; font-weight: 700;">🏥 OLIVIA V2</h1>
-                <p style="color: rgba(255, 255, 255, 0.9); margin: 10px 0 0 0; font-size: 1.1em;">AI-Powered Radiology Booking Assistant</p>
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 15px 30px; border-radius: 8px; margin-bottom: 15px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="flex: 1;">
+                        <h1 style="color: white; margin: 0; font-size: 1.8em; font-weight: 700;">OLIVIA AI</h1>
+                        <p style="color: rgba(255, 255, 255, 0.95); margin: 5px 0 0 0; font-size: 0.95em;">Transforming Radiology Front Office | Powered by vEngage AI</p>
+                    </div>
+                    <div style="text-align: right; color: white; font-size: 0.85em; opacity: 0.9;">
+                        <div><strong>Multi-Modality Support:</strong> MRI, CT, Ultrasound, X-Ray</div>
+                        <div style="margin-top: 3px;">24/7 Availability • Natural Language Understanding</div>
+                    </div>
+                </div>
             </div>
         """)
-        
-        # Info section
-        with gr.Accordion("ℹ️ About OLIVIA", open=False):
-            gr.Markdown("""
-            ### Welcome to OLIVIA V2!
-            
-            OLIVIA is your intelligent assistant for radiology appointment booking. I can help you with:
-            
-            ✅ **Booking appointments** for various radiology exams (MRI, CT, Ultrasound, X-Ray, etc.)
-            
-            ✅ **Answering questions** about procedures, costs, and preparation
-            
-            ✅ **Handling interruptions** - Ask questions anytime during the booking process
-            
-            ✅ **Understanding natural language** - No need for specific keywords, just ask naturally!
-            
-            #### Supported Exams:
-            - MRI (Brain, etc.)
-            - CT Scans (Abdomen, etc.)
-            - Ultrasound (Abdomen, Pelvic, Pregnancy)
-            - X-Ray (Chest, etc.)
-            - PET Scan, Bone Scan, Thyroid Scan, Mammography
-            
-            #### Example Questions:
-            - "What is the cost of an MRI Brain?"
-            - "I want to book an ultrasound"
-            - "Tell me about mammography preparation"
-            - "Is parking available at your facility?"
-            
-            **Note:** This is powered by LLM-based intent classification - I understand your intent, not just keywords!
-            """)
         
         # Session ID (hidden, used for thread management)
         session_id = gr.State(value=str(uuid.uuid4()))
         
+        # Quick info banner
+        gr.HTML("""
+            <div style="background: #f8f9fa; padding: 10px 15px; border-left: 4px solid #667eea; border-radius: 5px; margin-bottom: 15px;">
+                <div style="color: #333; font-size: 0.9em;">
+                    <strong>I can help you with:</strong> Booking appointments • Pricing information • Procedure preparation • Facility questions
+                </div>
+            </div>
+        """)
+        
         # Chat interface
         chatbot = gr.Chatbot(
-            label="Chat with OLIVIA",
-            height=500,
+            label="Chat with OLIVIA AI",
+            height=450,
             show_label=True,
             avatar_images=(None, "🤖")
         )
@@ -195,24 +181,28 @@ def create_chat_interface():
         with gr.Row():
             msg = gr.Textbox(
                 label="Your Message",
-                placeholder="Type your message here... (Press Enter to send)",
+                placeholder="Ask me anything... e.g., 'What is the cost of MRI Brain?' or 'I want to book an ultrasound'",
                 scale=4,
                 show_label=False,
                 lines=1
             )
-            submit_btn = gr.Button("📤 Send", variant="primary", scale=1)
+            submit_btn = gr.Button("Send", variant="primary", scale=1)
         
         # Control buttons
         with gr.Row():
-            clear_btn = gr.Button("🗑️ Clear Chat", variant="secondary", scale=1)
-            restart_btn = gr.Button("🔄 New Conversation", variant="secondary", scale=1)
+            clear_btn = gr.Button("Clear Chat", variant="secondary", scale=1)
+            restart_btn = gr.Button("New Conversation", variant="secondary", scale=1)
         
         # Footer
-        gr.Markdown("""
-        ---
-        <div style="text-align: center; color: #666; font-size: 0.9em;">
-            <p>🔒 Your conversations are secure and private</p>
-            <p>Powered by LangGraph + OpenAI GPT-4 | Built with ❤️ for better healthcare access</p>
+        gr.HTML("""
+        <div style="margin-top: 20px; padding: 15px; background: linear-gradient(to right, #f8f9fa, #e9ecef); border-radius: 8px; text-align: center;">
+            <div style="color: #667eea; font-size: 0.9em; font-weight: 600; margin-bottom: 8px;">
+                Powered by vEngage AI
+            </div>
+            <div style="color: #666; font-size: 0.85em;">
+                🔒 HIPAA Compliant • Secure & Private Conversations<br>
+                Built with LangGraph + OpenAI GPT-4 | Visit <a href="https://vengage.ai" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">vengage.ai</a>
+            </div>
         </div>
         """)
         
