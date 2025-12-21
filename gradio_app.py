@@ -134,45 +134,13 @@ def process_message(message: str, history: list, session_id: str = "default") ->
 def create_chat_interface():
     """Create and configure the Gradio chat interface."""
     
-    # Custom CSS for better styling
-    custom_css = """
-    .gradio-container {
-        font-family: 'Inter', sans-serif;
-    }
-    .header {
-        text-align: center;
-        padding: 20px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 10px;
-        margin-bottom: 20px;
-    }
-    .header h1 {
-        color: white;
-        margin: 0;
-        font-size: 2.5em;
-        font-weight: 700;
-    }
-    .header p {
-        color: rgba(255, 255, 255, 0.9);
-        margin: 10px 0 0 0;
-        font-size: 1.1em;
-    }
-    .info-box {
-        background: #f8f9fa;
-        border-left: 4px solid #667eea;
-        padding: 15px;
-        border-radius: 5px;
-        margin: 10px 0;
-    }
-    """
-    
-    with gr.Blocks(title="OLIVIA V2 - Radiology Booking Assistant", css=custom_css, theme=gr.themes.Soft()) as demo:
+    with gr.Blocks(title="OLIVIA V2 - Radiology Booking Assistant", theme=gr.themes.Soft()) as demo:
         
         # Header
         gr.HTML("""
-            <div class="header">
-                <h1>🏥 OLIVIA V2</h1>
-                <p>AI-Powered Radiology Booking Assistant</p>
+            <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; margin-bottom: 20px;">
+                <h1 style="color: white; margin: 0; font-size: 2.5em; font-weight: 700;">🏥 OLIVIA V2</h1>
+                <p style="color: rgba(255, 255, 255, 0.9); margin: 10px 0 0 0; font-size: 1.1em;">AI-Powered Radiology Booking Assistant</p>
             </div>
         """)
         
