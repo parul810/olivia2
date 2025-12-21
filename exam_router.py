@@ -40,8 +40,7 @@ class ExamRouter:
         ],
         "XRAY_CHEST": [
             "xray chest", "chest xray", "chest x-ray", "x-ray chest",
-            "chest x ray", "x ray chest", "chest radiograph", "chest film",
-            "xray", "x-ray", "x ray", "radiograph"
+            "chest x ray", "x ray chest", "chest radiograph", "chest film"
         ],
         "PET_SCAN": [
             "pet scan", "pet", "positron emission tomography", "pet imaging",
@@ -95,9 +94,12 @@ class ExamRouter:
                 - "I want to book an ultrasound appointment" -> US_GENERIC
                 - "I want to book an MRI" -> MRI_GENERIC
                 - "I need an x-ray" -> XRAY_GENERIC
+                - "xray leg" -> XRAY_GENERIC (specific body part, but not chest)
+                - "x-ray of my hand" -> XRAY_GENERIC (specific body part, but not chest)
                 - "I want to book a Brain MRI" -> MRI_BRAIN
                 - "brain mri" -> MRI_BRAIN
-                - "chest xray" -> XRAY_CHEST
+                - "chest xray" -> XRAY_CHEST (only chest x-rays)
+                - "x-ray chest" -> XRAY_CHEST (only chest x-rays)
                 - "pet scan" -> PET_SCAN
                 - "ct abdomen" -> CT_ABDOMEN
                 - "thyroid scan" -> THYROID_SCAN
