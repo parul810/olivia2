@@ -484,23 +484,29 @@ def handoff_decision_node(state: ConversationState, config: RunnableConfig) -> C
         prompt = ChatPromptTemplate.from_messages([
             ("system", f"""You are a medical symptom classifier for a radiology assistant.
 
-Determine if the user's message indicates:
-1. A medical symptom or health concern that requires human attention
-2. Whether it's related to a recent radiology procedure/scan
+Determine if the user's message indicates a POST-PROCEDURE symptom that requires radiology staff attention.
 
-CRITICAL: If the user is answering a workflow question (e.g., "What is the reason for this scan?"), symptoms mentioned are likely the reason for the scan and should NOT trigger handoff. Only escalate if it's an independent medical concern.{context_info}
+CRITICAL RULES:
+1. ONLY classify as "post_procedure_symptom" if the symptom is EXPLICITLY related to a recent radiology procedure/scan
+2. General medical emergencies or health complaints with NO radiology context should be classified as "NO_SYMPTOM" (will be handled elsewhere)
+3. If the user is answering a workflow question (e.g., "What is the reason for this scan?"), symptoms mentioned are the reason for the scan and should be "NO_SYMPTOM"
 
-Return your response in this exact format:
-- If it's a medical symptom: "SYMPTOM: [post_procedure_symptom|medical_symptom]"
-- If it's post-procedure related: "SYMPTOM: post_procedure_symptom"
-- If it's a general medical symptom: "SYMPTOM: medical_symptom"
-- If it's NOT a medical symptom: "NO_SYMPTOM"
+Categories:
+- "SYMPTOM: post_procedure_symptom" - Symptom/issue AFTER a radiology procedure (pain after MRI, reaction to contrast, fever since scan)
+- "NO_SYMPTOM" - Everything else (general health issues, medical emergencies, booking-related questions, answering workflow questions)
+
+Context: {context_info if context_info else "No specific context"}
 
 Examples:
 - "I'm having fever after my scan yesterday" → "SYMPTOM: post_procedure_symptom"
-- "I'm in pain" (when NOT answering a question) → "SYMPTOM: medical_symptom"
-- "cold and cough" (when answering "What is the reason for this chest X-ray?") → "NO_SYMPTOM"
-- "pneumonia" (when answering "What is the reason for this chest X-ray?") → "NO_SYMPTOM"
+- "I have pain after my MRI" → "SYMPTOM: post_procedure_symptom"
+- "I had a reaction to the contrast dye" → "SYMPTOM: post_procedure_symptom"
+- "I'm bleeding from the injection site" → "SYMPTOM: post_procedure_symptom"
+- "I am having a heart attack" → "NO_SYMPTOM" (medical emergency, not radiology-related)
+- "I'm in pain" (when NOT related to a scan) → "NO_SYMPTOM" (general health, no radiology context)
+- "cold and cough" (when answering "What is the reason for this chest X-ray?") → "NO_SYMPTOM" (answering workflow question)
+- "pneumonia" (when answering "What is the reason for this chest X-ray?") → "NO_SYMPTOM" (answering workflow question)
+- "I have a headache" → "NO_SYMPTOM" (general health, no radiology context)
 - "I have an appointment tomorrow" → "NO_SYMPTOM"
 - "What is the cost?" → "NO_SYMPTOM"
 - "Is there parking?" → "NO_SYMPTOM"
@@ -516,9 +522,8 @@ Return ONLY the classification."""),
             if "SYMPTOM: post_procedure_symptom" in classification:
                 handoff = True
                 reason = "post_procedure_symptom"
-            elif "SYMPTOM: medical_symptom" in classification:
-                handoff = True
-                reason = "medical_symptom"
+            # Note: We no longer escalate general medical symptoms here
+            # They are handled in clarify_node which redirects to emergency services or primary care
         except Exception:
             # If LLM fails, don't escalate (safer to not escalate than to escalate incorrectly)
             pass
@@ -545,13 +550,8 @@ def human_handoff_node(state: ConversationState, config: RunnableConfig) -> Conv
         handoff_msg = AIMessage(
             content="I understand you're experiencing symptoms after your procedure. Please wait while I connect you with a staff member who shall attend to your concern."
         )
-    elif reason == "medical_symptom":
-        # Medical symptom detected
-        handoff_msg = AIMessage(
-            content="I understand you have a medical concern. I'm connecting you with a staff member who can better assist you. Please hold."
-        )
     else:
-        # Default handoff message
+        # Default handoff message (for workflow escalation, low confidence, etc.)
         handoff_msg = AIMessage(
             content="I'm connecting you with a staff member who can better assist you. Please hold."
         )
@@ -1073,39 +1073,49 @@ Return ONLY the classification."""),
                 # It's a question - set workflow_id for pricing lookup but don't start workflow
                 workflow_id = workflow_mapping_final[exam_code_final]
     
-    # CRITICAL: Check if this is a general health complaint (out-of-scope) BEFORE calling clarify agent
-    # These should NOT be escalated, but politely redirected
+    # CRITICAL: Check if this is a general health complaint or medical emergency (out-of-scope) BEFORE calling clarify agent
+    # Medical emergencies should be directed to 911, general health complaints to primary care
     if not workflow_started:
-        # Use LLM to detect if this is a general health complaint with no radiology context
+        # Use LLM to detect if this is a medical emergency or general health complaint with no radiology context
         from langchain_core.prompts import ChatPromptTemplate
         from langchain_openai import ChatOpenAI
         
         llm_health = ChatOpenAI(model="gpt-4o-mini", temperature=0)
         health_prompt = ChatPromptTemplate.from_messages([
-            ("system", """You are a classifier that determines if a user input is a GENERAL HEALTH COMPLAINT with no radiology context.
+            ("system", """You are a classifier that determines if a user input is a MEDICAL EMERGENCY or GENERAL HEALTH COMPLAINT with no radiology context.
 
-General health complaints are statements about current medical symptoms, pain, or illness that are NOT related to:
-- A radiology procedure/scan (past or upcoming)
-- Booking a radiology exam
-- Questions about radiology services
+Classify into one of three categories:
+1. MEDICAL_EMERGENCY - Life-threatening conditions requiring immediate emergency services (911)
+2. GENERAL_HEALTH - Non-emergency health complaints not related to radiology
+3. RADIOLOGY_RELATED - In-scope for radiology booking assistant
 
-Examples of GENERAL HEALTH COMPLAINTS (out-of-scope):
+Examples of MEDICAL_EMERGENCY (call 911):
+- "I am having a heart attack"
+- "I'm having a stroke"
+- "I can't breathe"
+- "I'm bleeding heavily"
+- "Severe chest pain"
+- "Loss of consciousness"
+- "Severe allergic reaction"
+
+Examples of GENERAL_HEALTH (contact primary care):
 - "I have a headache"
 - "I'm not feeling well"
-- "I have chest pain"
 - "My stomach hurts"
-- "I'm having fever"
+- "I'm having fever" (not post-procedure)
 - "I'm dizzy"
 - "I can't sleep"
+- "Cold and cough"
 
-Examples of RADIOLOGY-RELATED (in-scope):
+Examples of RADIOLOGY_RELATED (in-scope):
 - "I have pain after my MRI yesterday" (post-procedure)
 - "I'm having fever since the scan" (post-procedure)
 - "I need to book a CT scan for my headache" (booking request)
 - "What causes headaches?" (general question, not a complaint)
 - "Is there parking?" (facility question)
+- "Cold and cough" when answering "reason for chest X-ray" (booking context)
 
-Return ONLY: "GENERAL_HEALTH" if it's a general health complaint, or "RADIOLOGY_RELATED" if it's in-scope."""),
+Return ONLY: "MEDICAL_EMERGENCY", "GENERAL_HEALTH", or "RADIOLOGY_RELATED"."""),
             ("human", "User input: {user_input}")
         ])
         
@@ -1113,7 +1123,24 @@ Return ONLY: "GENERAL_HEALTH" if it's a general health complaint, or "RADIOLOGY_
             health_response = llm_health.invoke(health_prompt.format_messages(user_input=user_input))
             health_classification = health_response.content.strip().upper()
             
-            if "GENERAL_HEALTH" in health_classification:
+            if "MEDICAL_EMERGENCY" in health_classification:
+                # This is a medical emergency - direct to 911
+                emergency_msg = AIMessage(
+                    content=(
+                        "This sounds like a medical emergency that requires immediate attention. "
+                        "Please call 911 or go to the nearest emergency room right away.\n\n"
+                        "I'm a radiology booking assistant and can only help with scheduling imaging exams. "
+                        "Your safety is the top priority—please seek emergency medical care immediately."
+                    )
+                )
+                return {
+                    **state,
+                    "messages": messages + [emergency_msg],
+                    "resume_node": None,
+                    "awaiting_continuation": False,
+                    "done": True  # End conversation after emergency redirect
+                }
+            elif "GENERAL_HEALTH" in health_classification:
                 # This is a general health complaint - provide out-of-scope message
                 out_of_scope_msg = AIMessage(
                     content=(
